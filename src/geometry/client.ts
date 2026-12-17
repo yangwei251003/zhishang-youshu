@@ -1,3 +1,5 @@
+// Bundle the small geometry worker with the entry so font requests cannot delay the first analysis.
+import GeometryWorker from './worker?worker&inline';
 import type { Analysis, Goal, ProjectDocument, RepairCandidate } from '../types';
 
 let worker: Worker | undefined;
@@ -6,7 +8,7 @@ const pending = new Map<number, { resolve: (result: unknown) => void; reject: (e
 
 function getWorker(): Worker {
   if (worker) return worker;
-  worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  worker = new GeometryWorker();
   worker.onmessage = (event: MessageEvent<{ requestId: number; result?: unknown; error?: string }>) => {
     const task = pending.get(event.data.requestId);
     if (!task) return;
